@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import asyncio
 import http.server
+import os
 import socketserver
 import threading
 from urllib.parse import urlsplit
@@ -158,10 +159,12 @@ def test_discovery_web_import_and_scrape_validation(monkeypatch, tmp_settings, r
         assert blocked.status_code == 403
         assert "LIVE_DISCOVERY_ENABLED=false" in blocked.text
 
-        # Toggle writes config without touching real config/settings.json
+        # Toggle writes config and updates env override without touching real config/settings.json
+        monkeypatch.delenv("LIVE_DISCOVERY_ENABLED", raising=False)
         toggled = client.post("/discovery/toggle-live", follow_redirects=False)
         assert toggled.status_code == 303
         assert (tmp_path / "settings.json").is_file()
+        assert os.environ.get("LIVE_DISCOVERY_ENABLED") == "true"
 
 
 def test_cli_scrape_command_requires_live_flag(monkeypatch, tmp_settings) -> None:

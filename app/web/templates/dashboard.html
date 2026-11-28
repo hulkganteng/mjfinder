@@ -43,19 +43,23 @@
 
         <div class="bg-slate-900 border border-slate-800 rounded overflow-hidden">
             <div class="p-4 border-b border-slate-800 font-bold">Status Internal</div>
-            <table class="w-full text-sm">
-                <thead class="bg-slate-800 text-left">
-                    <tr><th class="p-2">Status</th><th class="p-2 text-right">Jumlah</th></tr>
-                </thead>
-                <tbody>
-                    {% for status, count in stats.by_status.items() %}
-                    <tr class="border-t border-slate-800">
-                        <td class="p-2"><span class="status-{{ status.lower().replace('_', '-') }}">{{ status }}</span></td>
-                        <td class="p-2 text-right">{{ count }}</td>
-                    </tr>
-                    {% endfor %}
-                </tbody>
-            </table>
+            <div class="table-scroll overflow-x-auto">
+                <table class="w-full text-sm text-left">
+                    <thead class="bg-slate-800 text-slate-300 border-b border-slate-700">
+                        <tr><th class="px-4 py-2.5">Status</th><th class="px-4 py-2.5 text-right">Jumlah</th></tr>
+                    </thead>
+                    <tbody>
+                        {% for status, count in stats.by_status.items() %}
+                        <tr class="border-t border-slate-800 hover:bg-slate-800/40">
+                            <td class="px-4 py-2"><span class="status-{{ status.lower().replace('_', '-') }}">{{ status }}</span></td>
+                            <td class="px-4 py-2 text-right">{{ count }}</td>
+                        </tr>
+                        {% else %}
+                        <tr><td colspan="2" class="px-4 py-6 text-center text-slate-500">Belum ada data kandidat.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
         </div>
     </main>
     <script src="/static/dashboard.js"></script>

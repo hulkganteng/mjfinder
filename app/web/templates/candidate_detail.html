@@ -38,14 +38,26 @@
             <div class="bg-slate-900 border border-slate-800 rounded p-4">
                 <h3 class="font-bold mb-2">Verifikasi Terbaru</h3>
                 {% if verifications %}
-                <table class="w-full text-xs">
-                    {% for v in verifications[:3] %}
-                    <tr class="border-b border-slate-800">
-                        <td class="p-2">{{ v.stage }} — {{ v.outcome }}</td>
-                        <td class="p-2 text-right">{{ v.http_status or '-' }}</td>
-                    </tr>
-                    {% endfor %}
-                </table>
+                <div class="table-scroll overflow-x-auto border border-slate-800 rounded">
+                    <table class="w-full text-xs text-left">
+                        <thead class="bg-slate-800 text-slate-300 border-b border-slate-700">
+                            <tr>
+                                <th class="px-3 py-2 whitespace-nowrap">Stage</th>
+                                <th class="px-3 py-2 whitespace-nowrap">Outcome</th>
+                                <th class="px-3 py-2 text-right whitespace-nowrap">HTTP</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for v in verifications[:3] %}
+                            <tr class="border-t border-slate-800">
+                                <td class="px-3 py-2 whitespace-nowrap">{{ v.stage }}</td>
+                                <td class="px-3 py-2 whitespace-nowrap">{{ v.outcome }}</td>
+                                <td class="px-3 py-2 text-right whitespace-nowrap">{{ v.http_status or '-' }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
                 {% else %}
                 <div class="text-slate-500 text-sm">Belum ada verifikasi.</div>
                 {% endif %}

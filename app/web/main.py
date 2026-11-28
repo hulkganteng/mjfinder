@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from contextlib import asynccontextmanager
 import json
+import os
 from pathlib import Path
 from typing import Annotated
 
@@ -86,6 +87,7 @@ async def discovery(request: Request):
 @app.post("/discovery/toggle-live")
 async def discovery_toggle_live():
     settings = get_settings()
+    new_value = not settings.live_discovery_enabled
     settings_file = CONFIG_DIR / "settings.json"
     payload: dict = {}
     if settings_file.exists():
@@ -95,9 +97,10 @@ async def discovery_toggle_live():
                 payload = raw
         except (OSError, json.JSONDecodeError):
             payload = {}
-    payload["live_discovery_enabled"] = not settings.live_discovery_enabled
+    payload["live_discovery_enabled"] = new_value
     settings_file.parent.mkdir(parents=True, exist_ok=True)
     settings_file.write_text(json.dumps(payload, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    os.environ["LIVE_DISCOVERY_ENABLED"] = "true" if new_value else "false"
     reload_settings()
     return RedirectResponse(url="/discovery", status_code=303)
 

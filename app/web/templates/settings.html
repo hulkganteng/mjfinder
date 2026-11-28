@@ -13,23 +13,32 @@
             <a href="/" class="text-lg font-bold text-emerald-400">JudolWatch Scanner</a>
             <div class="flex gap-4 text-sm">
                 <a href="/" class="hover:text-emerald-400">Dashboard</a>
+                <a href="/discovery" class="hover:text-emerald-400">Discovery</a>
                 <a href="/candidates" class="hover:text-emerald-400">Registry</a>
                 <a href="/review" class="hover:text-emerald-400">Review</a>
                 <a href="/export" class="hover:text-emerald-400">Export</a>
+                <a href="/settings" class="text-emerald-400">Settings</a>
             </div>
         </div>
     </nav>
     <main class="max-w-7xl mx-auto px-4 py-6">
         <h1 class="text-lg font-bold mb-6">Konfigurasi</h1>
-        <div class="bg-slate-900 border border-slate-800 rounded p-4">
-            <table class="w-full text-sm">
-                <thead class="bg-slate-800 text-left"><tr><th class="p-2">Kunci</th><th class="p-2">Nilai</th></tr></thead>
-                <tbody>
-                    {% for key, value in settings.items() %}
-                    <tr class="border-t border-slate-800"><td class="p-2">{{ key }}</td><td class="p-2 text-mono truncate max-w-xs">{{ value }}</td></tr>
-                    {% endfor %}
-                </tbody>
-            </table>
+        <div class="bg-slate-900 border border-slate-800 rounded overflow-hidden">
+            <div class="table-scroll overflow-x-auto">
+                <table class="w-full text-xs text-left">
+                    <thead class="bg-slate-800 text-slate-300 border-b border-slate-700">
+                        <tr><th class="px-4 py-2.5 whitespace-nowrap">Kunci</th><th class="px-4 py-2.5 whitespace-nowrap">Nilai</th></tr>
+                    </thead>
+                    <tbody>
+                        {% for key, value in settings.items() %}
+                        <tr class="border-t border-slate-800 hover:bg-slate-800/40">
+                            <td class="px-4 py-2 whitespace-nowrap text-emerald-400">{{ key }}</td>
+                            <td class="px-4 py-2 font-mono break-all">{{ value }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
         </div>
         {% if problems %}
         <div class="mt-4 bg-red-900/30 border border-red-700 rounded p-4">

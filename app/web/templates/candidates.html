@@ -14,51 +14,72 @@
             <div class="flex gap-4 text-sm">
                 <a href="/" class="hover:text-emerald-400">Dashboard</a>
                 <a href="/discovery" class="hover:text-emerald-400">Discovery</a>
-                <a href="/candidates" class="hover:text-emerald-400">Registry</a>
+                <a href="/candidates" class="text-emerald-400">Registry</a>
                 <a href="/review" class="hover:text-emerald-400">Review</a>
                 <a href="/export" class="hover:text-emerald-400">Export</a>
+                <a href="/settings" class="hover:text-emerald-400">Settings</a>
             </div>
         </div>
     </nav>
     <main class="max-w-7xl mx-auto px-4 py-6">
-        <div class="mb-4 flex flex-col md:flex-row gap-2 items-end">
-            <form class="flex gap-2" method="GET">
-                <input name="status" value="{{ status }}" class="bg-slate-800 border border-slate-700 rounded px-3 py-2 text-sm" placeholder="filter status">
-                <input name="category" value="{{ category }}" class="bg-slate-800 border border-slate-700 rounded px-3 py-2 text-sm" placeholder="filter kategori">
-                <input name="search" value="{{ search }}" class="bg-slate-800 border border-slate-700 rounded px-3 py-2 text-sm" placeholder="cari URL/domain">
-                <button class="bg-emerald-600 hover:bg-emerald-500 text-white px-3 py-2 rounded">Filter</button>
-                <a href="/candidates" class="text-sm underline">Reset</a>
+        <div class="mb-4 flex flex-col lg:flex-row gap-3 lg:items-center justify-between">
+            <form class="flex flex-wrap items-center gap-2" method="GET">
+                <input name="status" value="{{ status }}" class="bg-slate-800 border border-slate-700 rounded px-3 py-2 text-xs" placeholder="filter status">
+                <input name="category" value="{{ category }}" class="bg-slate-800 border border-slate-700 rounded px-3 py-2 text-xs" placeholder="filter kategori">
+                <input name="search" value="{{ search }}" class="bg-slate-800 border border-slate-700 rounded px-3 py-2 text-xs" placeholder="cari URL/domain">
+                <button class="bg-emerald-600 hover:bg-emerald-500 text-white px-3 py-2 rounded text-xs font-bold">Filter</button>
+                <a href="/candidates" class="text-xs text-slate-400 hover:text-slate-200 underline px-2">Reset</a>
             </form>
-            <div class="text-sm text-slate-400 ml-auto">Halaman {{ page }} dari {{ pages }} — total {{ total }}</div>
+            <div class="text-xs text-slate-400 whitespace-nowrap">Halaman {{ page }} dari {{ pages }} — total {{ total }}</div>
         </div>
 
         <div class="bg-slate-900 border border-slate-800 rounded overflow-hidden">
-            <table class="w-full text-xs">
-                <thead class="bg-slate-800 sticky top-0 z-10">
-                    <tr>
-                        <th class="p-2">ID</th><th class="p-2">Original URL</th><th class="p-2">Normalized</th>
-                        <th class="p-2">Host</th><th class="p-2">Status</th><th class="p-2">Kategori</th><th class="p-2">Sumber</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    {% for c in candidates %}
-                    <tr class="border-t border-slate-800 hover:bg-slate-900/50">
-                        <td class="p-2"><a href="/candidates/{{ c.id }}" class="text-emerald-400 hover:underline">{{ c.id }}</a></td>
-                        <td class="p-2 truncate max-w-[30rem]" title="{{ c.original_url }}">{{ c.original_url }}</td>
-                        <td class="p-2 truncate max-w-[24rem]">{{ c.normalized_url or '-' }}</td>
-                        <td class="p-2 truncate">{{ c.host }}</td>
-                        <td class="p-2"><span class="status-{{ c.status|lower|replace('_','-') }}">{{ c.status }}</span></td>
-                        <td class="p-2">{{ c.category or '-' }}</td>
-                        <td class="p-2 truncate">{{ (c.source_count or 0) }}</td>
-                    </tr>
-                    {% endfor %}
-                </tbody>
-            </table>
+            <div class="table-scroll overflow-x-auto">
+                <table class="w-full text-xs text-left">
+                    <thead class="bg-slate-800 text-slate-300 border-b border-slate-700">
+                        <tr>
+                            <th class="px-3 py-2.5 whitespace-nowrap">ID</th>
+                            <th class="px-3 py-2.5 whitespace-nowrap">Original URL</th>
+                            <th class="px-3 py-2.5 whitespace-nowrap">Normalized</th>
+                            <th class="px-3 py-2.5 whitespace-nowrap">Host</th>
+                            <th class="px-3 py-2.5 whitespace-nowrap">Status</th>
+                            <th class="px-3 py-2.5 whitespace-nowrap">Kategori</th>
+                            <th class="px-3 py-2.5 text-right whitespace-nowrap">Sumber</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for c in candidates %}
+                        <tr class="border-t border-slate-800 hover:bg-slate-800/40">
+                            <td class="px-3 py-2 whitespace-nowrap">
+                                <a href="/candidates/{{ c.id }}" class="text-emerald-400 hover:underline">{{ c.id }}</a>
+                            </td>
+                            <td class="px-3 py-2">
+                                <div class="cell-ellipsis max-w-[18rem] truncate" title="{{ c.original_url }}">{{ c.original_url }}</div>
+                            </td>
+                            <td class="px-3 py-2">
+                                <div class="cell-ellipsis max-w-[16rem] truncate" title="{{ c.normalized_url or '-' }}">{{ c.normalized_url or '-' }}</div>
+                            </td>
+                            <td class="px-3 py-2 whitespace-nowrap text-slate-300">{{ c.host }}</td>
+                            <td class="px-3 py-2 whitespace-nowrap"><span class="status-{{ c.status|lower|replace('_','-') }}">{{ c.status }}</span></td>
+                            <td class="px-3 py-2 whitespace-nowrap">{{ c.category or '-' }}</td>
+                            <td class="px-3 py-2 text-right whitespace-nowrap">{{ c.source_count or 0 }}</td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="7" class="px-4 py-6 text-center text-slate-500">Belum ada kandidat yang cocok.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
         </div>
 
-        <div class="mt-2 flex gap-2">
-            {% if page > 1 %}<a href="?status={{ status }}&category={{ category }}&search={{ search }}&page={{ page-1 }}" class="text-sm underline">Sebelumnya</a>{% endif %}
-            {% if page < pages %}<a href="?status={{ status }}&category={{ category }}&search={{ search }}&page={{ page+1 }}" class="text-sm underline">Selanjutnya</a>{% endif %}
+        <div class="mt-3 flex items-center justify-between text-xs text-slate-400">
+            <div class="flex gap-3">
+                {% if page > 1 %}<a href="?status={{ status }}&category={{ category }}&search={{ search }}&page={{ page-1 }}" class="px-3 py-1.5 bg-slate-900 border border-slate-800 rounded hover:border-emerald-500 text-slate-200">← Sebelumnya</a>{% endif %}
+                {% if page < pages %}<a href="?status={{ status }}&category={{ category }}&search={{ search }}&page={{ page+1 }}" class="px-3 py-1.5 bg-slate-900 border border-slate-800 rounded hover:border-emerald-500 text-slate-200">Selanjutnya →</a>{% endif %}
+            </div>
+            <span>Menampilkan maks {{ per_page }} per halaman</span>
         </div>
     </main>
 </body>

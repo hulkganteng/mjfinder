@@ -154,40 +154,44 @@
                     <span>Outlink: <strong>{{ scrape_report.outlinks_count }}</strong></span>
                 </div>
             </div>
-            <table class="w-full text-xs">
-                <thead class="bg-slate-800 text-left">
-                    <tr>
-                        <th class="p-2">URL</th>
-                        <th class="p-2">HTTP</th>
-                        <th class="p-2">Tipe</th>
-                        <th class="p-2">Kategori</th>
-                        <th class="p-2">Conf</th>
-                        <th class="p-2">Outlink</th>
-                        <th class="p-2">Detail</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    {% for item in scrape_report.items %}
-                    <tr class="border-t border-slate-800">
-                        <td class="p-2 max-w-[24rem] truncate" title="{{ item.url }}">{{ item.url }}</td>
-                        <td class="p-2">{{ item.http_status or '-' }}</td>
-                        <td class="p-2">{% if item.institutional %}<span class="text-amber-400">INSTITUSI</span>{% else %}UMUM{% endif %}</td>
-                        <td class="p-2 font-bold {% if item.flagged %}text-red-400{% else %}text-slate-300{% endif %}">{{ item.category }}</td>
-                        <td class="p-2">{{ '%.2f'|format(item.confidence) }}</td>
-                        <td class="p-2">{{ item.outlinks_saved }}</td>
-                        <td class="p-2">
-                            {% if item.candidate_id %}
-                            <a href="/candidates/{{ item.candidate_id }}" class="text-emerald-400 hover:underline">{{ item.candidate_id }}</a>
-                            {% else %}
-                            <span class="text-slate-500">{{ item.error or '-' }}</span>
-                            {% endif %}
-                        </td>
-                    </tr>
-                    {% else %}
-                    <tr><td colspan="7" class="p-4 text-center text-slate-500">Tidak ada halaman yang dipindai.</td></tr>
-                    {% endfor %}
-                </tbody>
-            </table>
+            <div class="table-scroll overflow-x-auto">
+                <table class="w-full text-xs text-left">
+                    <thead class="bg-slate-800 text-slate-300 border-b border-slate-700">
+                        <tr>
+                            <th class="px-3 py-2.5 whitespace-nowrap">URL</th>
+                            <th class="px-3 py-2.5 text-right whitespace-nowrap">HTTP</th>
+                            <th class="px-3 py-2.5 whitespace-nowrap">Tipe</th>
+                            <th class="px-3 py-2.5 whitespace-nowrap">Kategori</th>
+                            <th class="px-3 py-2.5 text-right whitespace-nowrap">Conf</th>
+                            <th class="px-3 py-2.5 text-right whitespace-nowrap">Outlink</th>
+                            <th class="px-3 py-2.5 whitespace-nowrap">Detail</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in scrape_report.items %}
+                        <tr class="border-t border-slate-800 hover:bg-slate-800/40">
+                            <td class="px-3 py-2">
+                                <div class="cell-ellipsis max-w-[22rem] truncate" title="{{ item.url }}">{{ item.url }}</div>
+                            </td>
+                            <td class="px-3 py-2 text-right whitespace-nowrap">{{ item.http_status or '-' }}</td>
+                            <td class="px-3 py-2 whitespace-nowrap">{% if item.institutional %}<span class="text-amber-400">INSTITUSI</span>{% else %}UMUM{% endif %}</td>
+                            <td class="px-3 py-2 whitespace-nowrap font-bold {% if item.flagged %}text-red-400{% else %}text-slate-300{% endif %}">{{ item.category }}</td>
+                            <td class="px-3 py-2 text-right whitespace-nowrap">{{ '%.2f'|format(item.confidence) }}</td>
+                            <td class="px-3 py-2 text-right whitespace-nowrap">{{ item.outlinks_saved }}</td>
+                            <td class="px-3 py-2 whitespace-nowrap">
+                                {% if item.candidate_id %}
+                                <a href="/candidates/{{ item.candidate_id }}" class="text-emerald-400 hover:underline">{{ item.candidate_id }}</a>
+                                {% else %}
+                                <span class="text-slate-500">{{ item.error or '-' }}</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr><td colspan="7" class="px-4 py-6 text-center text-slate-500">Tidak ada halaman yang dipindai.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
             {% if scrape_report.errors %}
             <div class="p-3 border-t border-slate-800 bg-slate-950 text-xs text-amber-300 space-y-1">
                 {% for err in scrape_report.errors[:10] %}
@@ -201,44 +205,59 @@
         {% if topics %}
         <section class="bg-slate-900 border border-slate-800 rounded overflow-hidden">
             <div class="p-4 border-b border-slate-800 font-bold">Preset Kueri Pencarian (Kampus, Pemerintahan &amp; Umum)</div>
-            <table class="w-full text-xs">
-                <thead class="bg-slate-800 text-left">
-                    <tr><th class="p-2">ID</th><th class="p-2">Label</th><th class="p-2">Kueri</th></tr>
-                </thead>
-                <tbody>
-                    {% for t in topics %}
-                    <tr class="border-t border-slate-800">
-                        <td class="p-2 text-emerald-400">{{ t.id }}</td>
-                        <td class="p-2">{{ t.label }}</td>
-                        <td class="p-2 text-slate-300 font-mono">{{ t.query }}</td>
-                    </tr>
-                    {% endfor %}
-                </tbody>
-            </table>
+            <div class="table-scroll overflow-x-auto">
+                <table class="w-full text-xs text-left">
+                    <thead class="bg-slate-800 text-slate-300 border-b border-slate-700">
+                        <tr>
+                            <th class="px-3 py-2.5 whitespace-nowrap">ID</th>
+                            <th class="px-3 py-2.5 whitespace-nowrap">Label</th>
+                            <th class="px-3 py-2.5 whitespace-nowrap">Kueri</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for t in topics %}
+                        <tr class="border-t border-slate-800 hover:bg-slate-800/40">
+                            <td class="px-3 py-2 whitespace-nowrap text-emerald-400">{{ t.id }}</td>
+                            <td class="px-3 py-2 whitespace-nowrap">{{ t.label }}</td>
+                            <td class="px-3 py-2 text-slate-300 font-mono break-words">{{ t.query }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
         </section>
         {% endif %}
 
         <section class="bg-slate-900 border border-slate-800 rounded overflow-hidden">
             <div class="p-4 border-b border-slate-800 font-bold">Job Penemuan (Terbaru)</div>
-            <table class="w-full text-xs">
-                <thead class="bg-slate-800 text-left">
-                    <tr><th class="p-2">ID</th><th class="p-2">Sumber</th><th class="p-2">Topik/Scope</th><th class="p-2">Status</th><th class="p-2">Dibuat</th><th class="p-2">Error</th></tr>
-                </thead>
-                <tbody>
-                    {% for job in jobs %}
-                    <tr class="border-t border-slate-800">
-                        <td class="p-2">{{ job.id }}</td>
-                        <td class="p-2">{{ job.source_id }}</td>
-                        <td class="p-2">{{ job.topic_id or '-' }}</td>
-                        <td class="p-2">{{ job.state }}</td>
-                        <td class="p-2">{{ job.created_at }}</td>
-                        <td class="p-2">{{ job.error or '-' }}</td>
-                    </tr>
-                    {% else %}
-                    <tr><td colspan="6" class="p-4 text-center text-slate-500">Belum ada job.</td></tr>
-                    {% endfor %}
-                </tbody>
-            </table>
+            <div class="table-scroll overflow-x-auto">
+                <table class="w-full text-xs text-left">
+                    <thead class="bg-slate-800 text-slate-300 border-b border-slate-700">
+                        <tr>
+                            <th class="px-3 py-2.5 whitespace-nowrap">ID</th>
+                            <th class="px-3 py-2.5 whitespace-nowrap">Sumber</th>
+                            <th class="px-3 py-2.5 whitespace-nowrap">Topik/Scope</th>
+                            <th class="px-3 py-2.5 whitespace-nowrap">Status</th>
+                            <th class="px-3 py-2.5 whitespace-nowrap">Dibuat</th>
+                            <th class="px-3 py-2.5 whitespace-nowrap">Error</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for job in jobs %}
+                        <tr class="border-t border-slate-800 hover:bg-slate-800/40">
+                            <td class="px-3 py-2 whitespace-nowrap">{{ job.id }}</td>
+                            <td class="px-3 py-2 whitespace-nowrap">{{ job.source_id }}</td>
+                            <td class="px-3 py-2 whitespace-nowrap">{{ job.topic_id or '-' }}</td>
+                            <td class="px-3 py-2 whitespace-nowrap">{{ job.state }}</td>
+                            <td class="px-3 py-2 whitespace-nowrap">{{ job.created_at }}</td>
+                            <td class="px-3 py-2 break-words">{{ job.error or '-' }}</td>
+                        </tr>
+                        {% else %}
+                        <tr><td colspan="6" class="px-4 py-6 text-center text-slate-500">Belum ada job.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
         </section>
     </main>
 </body>
