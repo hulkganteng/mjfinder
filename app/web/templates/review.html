@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Review — JudolWatch Scanner</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body class="bg-slate-950 text-slate-100 font-mono">
+    <nav class="bg-slate-900 border-b border-slate-800 sticky top-0 z-10">
+        <div class="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between">
+            <a href="/" class="text-lg font-bold text-emerald-400">JudolWatch Scanner</a>
+            <div class="flex gap-4 text-sm">
+                <a href="/candidates" class="hover:text-emerald-400">Registry</a>
+                <a href="/review" class="hover:text-emerald-400">Review</a>
+                <a href="/export" class="hover:text-emerald-400">Export</a>
+            </div>
+        </div>
+    </nav>
+    <main class="max-w-7xl mx-auto px-4 py-6">
+        <h1 class="text-lg font-bold mb-4">Kandidat Menunggu Review</h1>
+        <div class="space-y-3">
+            {% for c in candidates %}
+            <div class="bg-slate-900 border border-slate-800 rounded overflow-hidden">
+                <div class="p-3 border-b border-slate-800 flex justify-between">
+                    <div class="font-bold">{{ c.normalized_url }}</div>
+                    <div class="text-xs text-slate-400">{{ c.id }}</div>
+                </div>
+                <div class="p-3">
+                    <div class="text-sm mb-2">{{ c.original_url }}</div>
+                    <div class="text-xs text-slate-500 mb-2">Kategori: {{ c.category or '-' }} — Confidence: {{ c.confidence or '-' }}</div>
+                    <form action="/review/decide" method="POST" class="flex gap-2 flex-wrap" style="display:none;">
+                        <input type="hidden" name="candidate_id" value="{{ c.id }}">
+                        <input type="hidden" name="reviewer" value="operator">
+                        <button name="decision" value="APPROVE" class="bg-emerald-600 hover:bg-emerald-500 text-white px-3 py-1 rounded text-xs">Approve</button>
+                        <button name="decision" value="REJECT" class="bg-red-600 hover:bg-red-500 text-white px-3 py-1 rounded text-xs">Reject</button>
+                        <button name="decision" value="RECHECK" class="bg-yellow-600 hover:bg-yellow-500 text-white px-3 py-1 rounded text-xs">Recheck</button>
+                        <button name="decision" value="MARK_UNCERTAIN" class="bg-slate-700 hover:bg-slate-600 text-white px-3 py-1 rounded text-xs">Uncertain</button>
+                        <input name="reason" placeholder="Alasan" class="bg-slate-800 border border-slate-700 rounded px-2 py-1 text-xs">
+                    </form>
+                </div>
+            </div>
+            {% else %}
+            <div class="text-slate-500 text-sm">Tidak ada kandidat pending review.</div>
+            {% endfor %}
+        </div>
+    </main>
+</body>
+</html>

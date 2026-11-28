@@ -1,0 +1,21 @@
+/* JudolWatch Scanner — dark cybersecurity interface */
+:root { --accent: #10b981; }
+body { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+.status-discovered { color: #38bdf8; }
+.status-queued { color: #fbbf24; }
+.status-verifying { color: #c084fc; }
+.status-verified { color: #34d399; }
+.status-pending-review { color: #60a5fa; }
+.status-approved { color: #10b981; font-weight: 700; }
+.status-rejected { color: #f87171; }
+.status-duplicate { color: #94a3b8; }
+.status-invalid { color: #ef4444; opacity: 0.8; }
+.status-unreachable { color: #eab308; opacity: 0.8; }
+.status-official-valid { color: #10b981; font-weight: 700; }
+.status-official-pending { color: #fbbf24; }
+.status-official-duplicate { color: #22d3ee; }
+.status-official-rejected { color: #f87171; }
+.status-official-not-submitted { color: #64748b; }
+table { border-collapse: collapse; }
+th, td { text-align: left; vertical-align: top; }
+pre { overflow-wrap: anywhere; }

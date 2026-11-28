@@ -1,0 +1,246 @@
+{
+  "version": "rules-v1",
+  "reviewed_at": "2026-11-28",
+  "notes": "Indikator berbobot untuk triase internal. Bukan bukti hukum dan bukan keputusan akhir. Semua kategori bersifat preliminary sampai direview manusia.",
+  "thresholds": {
+    "report_min_score": 6.0,
+    "report_min_score_non_gambling": 4.0,
+    "high_confidence_score": 12.0,
+    "uncertain_below_score": 3.0,
+    "min_distinct_groups": 2,
+    "min_distinct_groups_non_gambling": 1,
+    "strong_group_weight": 4.0,
+    "negative_dominance_ratio": 1.5,
+    "confidence_floor": 0.2,
+    "confidence_cap": 0.9
+  },
+  "positive_groups": [
+    {
+      "id": "gambling_core",
+      "category": "ONLINE_GAMBLING",
+      "weight": 5.0,
+      "strong": true,
+      "label": "Promosi judi eksplisit",
+      "terms": [
+        "judi online",
+        "situs judi",
+        "bandar judi",
+        "agen judi",
+        "taruhan online",
+        "judi slot",
+        "casino online",
+        "kasino online",
+        "judi bola",
+        "situs slot"
+      ]
+    },
+    {
+      "id": "gambling_products",
+      "category": "ONLINE_GAMBLING",
+      "weight": 4.5,
+      "strong": true,
+      "label": "Produk dan penyedia permainan",
+      "terms": [
+        "slot gacor",
+        "slot online",
+        "slot88",
+        "togel",
+        "toto online",
+        "pragmatic play",
+        "pg soft",
+        "habanero",
+        "sbobet",
+        "maxwin",
+        "rtp slot",
+        "jackpot",
+        "scatter hitam",
+        "free spin",
+        "live casino",
+        "casino online"
+      ]
+    },
+    {
+      "id": "betting_actions",
+      "category": "ONLINE_GAMBLING",
+      "weight": 3.5,
+      "strong": false,
+      "label": "Instruksi bertaruh dan transaksi",
+      "terms": [
+        "minimal deposit",
+        "cara deposit",
+        "cara daftar",
+        "daftar akun",
+        "link alternatif",
+        "pasang taruhan",
+        "taruhan bola",
+        "mix parlay",
+        "withdraw",
+        "wd cepat",
+        "deposit pulsa",
+        "deposit dana",
+        "bo togel",
+        "bandar darat"
+      ]
+    },
+    {
+      "id": "incentives",
+      "category": "ONLINE_GAMBLING",
+      "weight": 3.0,
+      "strong": false,
+      "label": "Insentif promosi",
+      "terms": [
+        "bonus new member",
+        "bonus 100%",
+        "bonus deposit",
+        "bonus rollingan",
+        "cashback",
+        "promo slot",
+        "bonus referral",
+        "garansi kekalahan"
+      ]
+    },
+    {
+      "id": "payment_rails",
+      "category": "ONLINE_GAMBLING",
+      "weight": 1.5,
+      "strong": false,
+      "label": "Kanal pembayaran lokal (lemah, hanya penguat)",
+      "terms": ["qris", "gopay", "ovo", "dana", "shopeepay", "pulsa", "bank bca", "bank bri", "bank mandiri"]
+    },
+    {
+      "id": "digital_fraud",
+      "category": "DIGITAL_FRAUD",
+      "weight": 4.0,
+      "strong": true,
+      "label": "Indikasi penipuan digital",
+      "terms": [
+        "investasi bodong",
+        "profit pasti",
+        "keuntungan pasti",
+        "robot trading",
+        "sinyal forex",
+        "titip dana",
+        "transfer sekarang",
+        "akan dilipatgandakan"
+      ]
+    },
+    {
+      "id": "phishing",
+      "category": "PHISHING",
+      "weight": 4.0,
+      "strong": true,
+      "label": "Indikasi phishing",
+      "terms": [
+        "verifikasi akun",
+        "konfirmasi data",
+        "kode otp",
+        "pin atm",
+        "login bank",
+        "rekening anda",
+        "akun anda diblokir",
+        "validasi identitas"
+      ]
+    },
+    {
+      "id": "illegal_lending",
+      "category": "SUSPECTED_ILLEGAL_LENDING",
+      "weight": 4.0,
+      "strong": true,
+      "label": "Indikasi pinjaman ilegal",
+      "terms": [
+        "pinjol",
+        "pinjaman online",
+        "tanpa jaminan",
+        "cair dalam",
+        "tenor",
+        "bunga rendah",
+        "langsung cair",
+        "data kontak darurat"
+      ]
+    }
+  ],
+  "negative_groups": [
+    {
+      "id": "anti_gambling",
+      "weight": 5.0,
+      "label": "Kampanye anti judi",
+      "terms": [
+        "waspada judi",
+        "bahaya judi",
+        "stop judi",
+        "anti judi",
+        "larangan judi",
+        "pemberantasan judi",
+        "judi merusak",
+        "korban judi"
+      ]
+    },
+    {
+      "id": "government",
+      "weight": 5.0,
+      "label": "Situs resmi pemerintah",
+      "terms": [
+        "kementerian",
+        "pemerintah provinsi",
+        "pemerintah kabupaten",
+        "pemerintah kota",
+        "kominfo",
+        "kemenkominfo",
+        "ojk",
+        "polri",
+        "kejaksaan",
+        "pemkab",
+        "pemkot",
+        "layanan publik"
+      ]
+    },
+    {
+      "id": "news",
+      "weight": 4.0,
+      "label": "Portal berita",
+      "terms": ["redaksi", "wartawan", "jurnalis", "berita terkini", "kabar terbaru", "indeks berita"]
+    },
+    {
+      "id": "education",
+      "weight": 3.5,
+      "label": "Materi edukasi/penelitian",
+      "terms": [
+        "artikel",
+        "penelitian",
+        "jurnal",
+        "edukasi",
+        "skripsi",
+        "materi pembelajaran",
+        "tinjauan pustaka",
+        "abstrak"
+      ]
+    },
+    {
+      "id": "cyber_advisory",
+      "weight": 4.0,
+      "label": "Advisori keamanan",
+      "terms": ["advisory", "kerentanan", "indikator kompromi", "mitigasi", "malware", "cve-"]
+    },
+    {
+      "id": "legit_business",
+      "weight": 1.0,
+      "label": "Penanda bisnis legal (lemah)",
+      "terms": ["tentang kami", "kebijakan privasi", "syarat dan ketentuan", "hubungi kami", "npwp"]
+    }
+  ],
+  "parked_markers": [
+    "domain ini dijual",
+    "this domain is for sale",
+    "buy this domain",
+    "domain parking",
+    "parked free",
+    "afternic",
+    "hugedomains",
+    "sedo domain",
+    "domain tersedia",
+    "website dalam pembangunan",
+    "under construction",
+    "coming soon"
+  ],
+  "unreachable_outcomes": ["ERROR", "UNREACHABLE", "BLOCKED"]
+}

@@ -1,0 +1,77 @@
+{
+  "version": 1,
+  "updated_at": "2026-11-28",
+  "policy": "Hanya sumber publik dengan mekanisme akses terdokumentasi. Semua adaptor jaringan nonaktif sampai izin, kredensial, dan security gate terpenuhi.",
+  "sources": [
+    {
+      "id": "manual-file",
+      "name": "Impor manual (TXT/CSV/JSON/HTML)",
+      "kind": "file",
+      "enabled": true,
+      "requires_network": false,
+      "max_items": 5000,
+      "note": "Tidak mengakses jaringan. Satu URL per baris atau kolom URL pada CSV."
+    },
+    {
+      "id": "manual-input",
+      "name": "Input URL manual",
+      "kind": "manual",
+      "enabled": true,
+      "requires_network": false,
+      "max_items": 200
+    },
+    {
+      "id": "public-dataset",
+      "name": "Dataset publik (URL langsung ke file)",
+      "kind": "dataset",
+      "enabled": false,
+      "requires_network": true,
+      "urls": [],
+      "max_items": 2000,
+      "note": "Isi 'urls' dengan URL file publik yang memang boleh diunduh (dataset terbuka, repo pelaporan). Default kosong."
+    },
+    {
+      "id": "gov-advisory",
+      "name": "Advisori/daftar resmi pemerintah",
+      "kind": "dataset",
+      "enabled": false,
+      "requires_network": true,
+      "urls": [],
+      "max_items": 1000,
+      "note": "Tempel hanya URL halaman resmi yang mendokumentasikan daftar blokir. Jangan menebak endpoint."
+    },
+    {
+      "id": "google-cse",
+      "name": "Google Programmable Search (authorized)",
+      "kind": "search",
+      "provider": "google",
+      "enabled": false,
+      "requires_network": true,
+      "requires_credentials": ["GOOGLE_API_KEY", "GOOGLE_CX"],
+      "max_items": 100,
+      "note": "Butuh API key dan Custom Search Engine ID. Kuota mengikuti akun pemilik kunci."
+    },
+    {
+      "id": "bing-search",
+      "name": "Bing Web Search (bila tersedia)",
+      "kind": "search",
+      "provider": "bing",
+      "enabled": false,
+      "requires_network": true,
+      "requires_credentials": ["BING_API_KEY"],
+      "max_items": 100,
+      "note": "Hanya jika akun memiliki akses resmi ke Bing Search API."
+    },
+    {
+      "id": "generic-search",
+      "name": "Search API generik (JSON terstruktur)",
+      "kind": "search",
+      "provider": "generic",
+      "enabled": false,
+      "requires_network": true,
+      "requires_credentials": ["SEARCH_BASE_URL", "SEARCH_API_KEY"],
+      "max_items": 100,
+      "note": "Adaptor untuk API pencarian yang sudah diizinkan; format respons harus memuat URL hasil."
+    }
+  ]
+}

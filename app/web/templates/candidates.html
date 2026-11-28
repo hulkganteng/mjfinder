@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Candidate Registry — JudolWatch Scanner</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body class="bg-slate-950 text-slate-100 font-mono">
+    <nav class="bg-slate-900 border-b border-slate-800 sticky top-0 z-10">
+        <div class="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between">
+            <a href="/" class="text-lg font-bold text-emerald-400">JudolWatch Scanner</a>
+            <div class="flex gap-4 text-sm">
+                <a href="/" class="hover:text-emerald-400">Dashboard</a>
+                <a href="/discovery" class="hover:text-emerald-400">Discovery</a>
+                <a href="/candidates" class="hover:text-emerald-400">Registry</a>
+                <a href="/review" class="hover:text-emerald-400">Review</a>
+                <a href="/export" class="hover:text-emerald-400">Export</a>
+            </div>
+        </div>
+    </nav>
+    <main class="max-w-7xl mx-auto px-4 py-6">
+        <div class="mb-4 flex flex-col md:flex-row gap-2 items-end">
+            <form class="flex gap-2" method="GET">
+                <input name="status" value="{{ status }}" class="bg-slate-800 border border-slate-700 rounded px-3 py-2 text-sm" placeholder="filter status">
+                <input name="category" value="{{ category }}" class="bg-slate-800 border border-slate-700 rounded px-3 py-2 text-sm" placeholder="filter kategori">
+                <input name="search" value="{{ search }}" class="bg-slate-800 border border-slate-700 rounded px-3 py-2 text-sm" placeholder="cari URL/domain">
+                <button class="bg-emerald-600 hover:bg-emerald-500 text-white px-3 py-2 rounded">Filter</button>
+                <a href="/candidates" class="text-sm underline">Reset</a>
+            </form>
+            <div class="text-sm text-slate-400 ml-auto">Halaman {{ page }} dari {{ pages }} — total {{ total }}</div>
+        </div>
+
+        <div class="bg-slate-900 border border-slate-800 rounded overflow-hidden">
+            <table class="w-full text-xs">
+                <thead class="bg-slate-800 sticky top-0 z-10">
+                    <tr>
+                        <th class="p-2">ID</th><th class="p-2">Original URL</th><th class="p-2">Normalized</th>
+                        <th class="p-2">Host</th><th class="p-2">Status</th><th class="p-2">Kategori</th><th class="p-2">Sumber</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for c in candidates %}
+                    <tr class="border-t border-slate-800 hover:bg-slate-900/50">
+                        <td class="p-2">{{ c.id }}</td>
+                        <td class="p-2 truncate max-w-[30rem]" title="{{ c.original_url }}">{{ c.original_url }}</td>
+                        <td class="p-2 truncate max-w-[24rem]">{{ c.normalized_url or '-' }}</td>
+                        <td class="p-2 truncate">{{ c.host }}</td>
+                        <td class="p-2"><span class="status-{{ c.status|lower|replace('_','-') }}">{{ c.status }}</span></td>
+                        <td class="p-2">{{ c.category or '-' }}</td>
+                        <td class="p-2 truncate">{{ (c.source_count or 0) }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <div class="mt-2 flex gap-2">
+            {% if page > 1 %}<a href="?status={{ status }}&category={{ category }}&search={{ search }}&page={{ page-1 }}" class="text-sm underline">Sebelumnya</a>{% endif %}
+            {% if page < pages %}<a href="?status={{ status }}&category={{ category }}&search={{ search }}&page={{ page+1 }}" class="text-sm underline">Selanjutnya</a>{% endif %}
+        </div>
+    </main>
+</body>
+</html>

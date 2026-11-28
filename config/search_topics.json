@@ -1,0 +1,54 @@
+{
+  "version": 1,
+  "updated_at": "2026-11-28",
+  "notes": [
+    "Hasil pencarian TIDAK dianggap situs ilegal terverifikasi.",
+    "Semua topik nonaktif secara default; aktifkan hanya setelah kredensial dan izin tersedia.",
+    "Gunakan kuota konservatif dan hormati batas laju penyedia."
+  ],
+  "defaults": {
+    "language": "id",
+    "region": "id",
+    "safe": "off",
+    "max_results": 10,
+    "request_delay_seconds": 2.0
+  },
+  "topics": [
+    {
+      "id": "judol-promo",
+      "label": "Promosi judi online berbahasa Indonesia",
+      "query": "\"situs judi\" OR \"slot gacor\" OR \"bandar togel\"",
+      "enabled": false,
+      "max_results": 10,
+      "note": "Kueri agresif dapat memicu CAPTCHA; gunakan hanya via API resmi."
+    },
+    {
+      "id": "judol-link-alternatif",
+      "label": "Link alternatif dan akses",
+      "query": "\"link alternatif\" slot online daftar",
+      "enabled": false,
+      "max_results": 10
+    },
+    {
+      "id": "judol-deposit",
+      "label": "Instruksi deposit lokal",
+      "query": "\"minimal deposit\" \"deposit dana\" slot",
+      "enabled": false,
+      "max_results": 10
+    },
+    {
+      "id": "pinjol-ilegal",
+      "label": "Pinjaman online tanpa izin",
+      "query": "\"pinjaman online\" \"tanpa jaminan\" cair cepat",
+      "enabled": false,
+      "max_results": 10
+    },
+    {
+      "id": "phishing-bank",
+      "label": "Phishing perbankan",
+      "query": "\"verifikasi akun\" \"kode otp\" bank",
+      "enabled": false,
+      "max_results": 10
+    }
+  ]
+}

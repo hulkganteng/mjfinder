@@ -1,0 +1,46 @@
+# Python
+__pycache__/
+*.py[cod]
+*.so
+.venv/
+venv/
+.env
+
+# Testing
+.coverage
+.pytest_cache/
+htmlcov/
+
+# Database & storage
+storage/
+output/
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+
+# IDE
+.vscode/
+.idea/
+*.swp
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Distribution
+dist/
+build/
+*.egg-info/
+
+# Logs
+*.log
+
+# Temporary
+tmp/
+*.tmp
+
+# Keys/secrets
+*.key
+*.pem
+*.crt

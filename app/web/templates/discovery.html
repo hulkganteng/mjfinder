@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Discovery — JudolWatch Scanner</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body class="bg-slate-950 text-slate-100 font-mono">
+    <nav class="bg-slate-900 border-b border-slate-800 sticky top-0 z-10">
+        <div class="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between">
+            <a href="/" class="text-lg font-bold text-emerald-400">JudolWatch Scanner</a>
+            <div class="flex gap-4 text-sm">
+                <a href="/" class="hover:text-emerald-400">Dashboard</a>
+                <a href="/discovery" class="hover:text-emerald-400">Discovery</a>
+                <a href="/candidates" class="hover:text-emerald-400">Registry</a>
+                <a href="/review" class="hover:text-emerald-400">Review</a>
+                <a href="/export" class="hover:text-emerald-400">Export</a>
+            </div>
+        </div>
+    </nav>
+    <main class="max-w-7xl mx-auto px-4 py-6">
+        <div class="mb-4 text-sm text-slate-400">
+            Live discovery: {% if live_enabled %}<span class="text-emerald-400">diaktifkan</span>{% else %}<span class="text-red-500">nonaktif (DEFAULT)</span>{% endif %}
+        </div>
+
+        <div class="bg-slate-900 border border-slate-800 rounded overflow-hidden">
+            <div class="p-4 border-b border-slate-800 font-bold">Job Penemuan (Terbaru)</div>
+            <table class="w-full text-xs">
+                <thead class="bg-slate-800 text-left">
+                    <tr><th class="p-2">ID</th><th class="p-2">Sumber</th><th class="p-2">Topik</th><th class="p-2">Status</th><th class="p-2">Dibuat</th><th class="p-2">Error</th></tr>
+                </thead>
+                <tbody>
+                    {% for job in jobs %}
+                    <tr class="border-t border-slate-800">
+                        <td class="p-2">{{ job.id }}</td>
+                        <td class="p-2">{{ job.source_id }}</td>
+                        <td class="p-2">{{ job.topic_id }}</td>
+                        <td class="p-2">{{ job.state }}</td>
+                        <td class="p-2">{{ job.created_at }}</td>
+                        <td class="p-2">{{ job.error or '-' }}</td>
+                    </tr>
+                    {% else %}
+                    <tr><td colspan="6" class="p-4 text-center text-slate-500">Belum ada job.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </main>
+</body>
+</html>
