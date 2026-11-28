@@ -348,11 +348,13 @@ class Database:
         return int(self.scalar("PRAGMA user_version", default=0))
 
     def healthy(self) -> bool:
+        if not self.path.is_file():
+            return False
         try:
             with self.connection() as conn:
-                conn.execute("SELECT 1")
+                conn.execute("SELECT 1 FROM candidates LIMIT 1")
             return True
-        except sqlite3.DatabaseError:
+        except (OSError, sqlite3.DatabaseError):
             return False
 
     # -- settings ------------------------------------------------------------

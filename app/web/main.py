@@ -3,14 +3,18 @@
 from __future__ import annotations
 
 from pathlib import Path
+from typing import Annotated
 
-from fastapi import FastAPI, Request
-from fastapi.responses import HTMLResponse
+from fastapi import FastAPI, Query, Request
+from fastapi.responses import HTMLResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 
-from ..config import get_settings, reload_settings
+from ..config import get_settings
+from ..constants import CandidateStatus
+from ..database import Database
 from ..repository import Repositories
+from ..timeutil import window_state
 
 app = FastAPI(title="JudolWatch Scanner", docs_url="/docs", redoc_url=None)
 
@@ -19,25 +23,15 @@ TEMPLATES = Jinja2Templates(directory=BASE_DIR / "templates")
 app.mount("/static", StaticFiles(directory=BASE_DIR / "static"), name="static")
 
 
-def _repos():
-    return Repositories(get_settings().database)
+def _repos() -> Repositories:
+    return Repositories(Database(get_settings().database_path))
 
 
 @app.get("/", response_class=HTMLResponse)
 async def dashboard(request: Request):
-    settings = get_settings()
     repos = _repos()
     stats = repos.stats()
-    return TEMPLATES.TemplateResponse(
-        "dashboard.html",
-        {
-            "request": request,
-            "stats": stats,
-            "window_state": "OPEN",  # computed client-side or passed from server
-            "countdown": "—",
-            "submit_open": False,
-        },
-    )
+    return TEMPLATES.TemplateResponse(request, "dashboard.html", {"stats": stats})
 
 
 @app.get("/discovery", response_class=HTMLResponse)
@@ -45,7 +39,9 @@ async def discovery(request: Request):
     settings = get_settings()
     repos = _repos()
     jobs = repos.db.q("SELECT * FROM discovery_jobs ORDER BY created_at DESC LIMIT 20")
-    return TEMPLATES.TemplateResponse("discovery.html", {"request": request, "jobs": jobs, "live_enabled": settings.live_discovery_enabled})
+    return TEMPLATES.TemplateResponse(
+        request, "discovery.html", {"jobs": jobs, "live_enabled": settings.live_discovery_enabled}
+    )
 
 
 @app.get("/candidates", response_class=HTMLResponse)
@@ -54,17 +50,17 @@ async def candidates(
     status: str | None = None,
     category: str | None = None,
     search: str | None = None,
-    page: int = 1,
-    per_page: int = 50,
+    page: Annotated[int, Query(ge=1, le=2**31 - 1)] = 1,
+    per_page: Annotated[int, Query(ge=1, le=200)] = 50,
 ):
     repos = _repos()
     offset = (page - 1) * per_page
     rows, total = repos.list_candidates(status=status, category=category, query=search, limit=per_page, offset=offset)
     pages = max(1, (total + per_page - 1) // per_page)
     return TEMPLATES.TemplateResponse(
+        request,
         "candidates.html",
         {
-            "request": request,
             "candidates": rows,
             "page": page,
             "pages": pages,
@@ -90,9 +86,9 @@ async def candidate_detail(request: Request, candidate_id: str):
     reviews = repos.list_reviews(candidate_id)
     submissions = repos.submission_records(candidate_id)
     return TEMPLATES.TemplateResponse(
+        request,
         "candidate_detail.html",
         {
-            "request": request,
             "c": candidate,
             "sources": sources,
             "verifications": verifications,
@@ -105,15 +101,9 @@ async def candidate_detail(request: Request, candidate_id: str):
 
 
 @app.get("/review", response_class=HTMLResponse)
-async def review_list(request: Request, status: str | None = None):
-    repos = _repos()
-    pending = repos.pending_review_ids(limit=200)
-    rows = []
-    for cid in pending:
-        c = repos.get(cid)
-        if c:
-            rows.append(c)
-    return TEMPLATES.TemplateResponse("review.html", {"request": request, "candidates": rows})
+async def review_list(request: Request):
+    rows, _ = _repos().list_candidates(status=CandidateStatus.PENDING_REVIEW.value, limit=200)
+    return TEMPLATES.TemplateResponse(request, "review.html", {"candidates": rows})
 
 
 @app.get("/export", response_class=HTMLResponse)
@@ -122,8 +112,9 @@ async def export_page(request: Request):
     repos = _repos()
     batches = repos.list_batches()
     return TEMPLATES.TemplateResponse(
+        request,
         "export.html",
-        {"request": request, "batches": batches, "batch_size": settings.competition_batch_size},
+        {"batches": batches, "batch_size": settings.competition_batch_size},
     )
 
 
@@ -131,16 +122,17 @@ async def export_page(request: Request):
 async def health():
     settings = get_settings()
     repos = _repos()
-    db_ok = repos.healthy()
-    return {
-        "ok": db_ok,
-        "database": str(settings.database_path),
-        "window_state": "OPEN",
-    }
+    db_ok = repos.db.healthy()
+    return JSONResponse(
+        {"ok": db_ok, "database": str(settings.database_path), "window_state": window_state()},
+        status_code=200 if db_ok else 503,
+    )
 
 
 @app.get("/settings", response_class=HTMLResponse)
 async def settings_page(request: Request):
     settings = get_settings()
     public = settings.to_public_dict()
-    return TEMPLATES.TemplateResponse("settings.html", {"request": request, "settings": public, "problems": settings.validate_safety()})
+    return TEMPLATES.TemplateResponse(
+        request, "settings.html", {"settings": public, "problems": settings.validate_safety()}
+    )

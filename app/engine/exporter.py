@@ -173,11 +173,12 @@ class Exporter:
         written["approved_candidates.txt"] = str(txt_path)
 
         json_path = self.out / "candidates.json"
+        items = [self._row_payload(row) for row in self.repos.list_candidates(limit=100_000)[0]]
         json_payload = {
             "generated_at": now_iso(),
             "policy_version": POLICY_VERSION,
-            "count": len(groups),
-            "items": [self._row_payload(row) for row in self.repos.list_candidates(limit=100_000)[0]],
+            "count": len(items),
+            "items": items,
         }
         json_path.write_text(json.dumps(json_payload, ensure_ascii=False, indent=2), encoding="utf-8")
         written["candidates.json"] = str(json_path)
@@ -190,6 +191,8 @@ class Exporter:
             manifest_path.write_text(json.dumps(manifest, ensure_ascii=False, indent=2), encoding="utf-8")
             written["evidence_manifest.json"] = str(manifest_path)
 
+        for path in self.write_batch_files():
+            written[path.relative_to(self.out).as_posix()] = str(path)
         written["submission_manifest.json"] = str(self.write_submission_manifest())
         return written
 

@@ -3,36 +3,31 @@
 from __future__ import annotations
 
 import asyncio
-import json
 import sys
-import uuid
 from pathlib import Path
 from typing import Annotated
 
 import typer
 from rich import box
 from rich.console import Console
-from rich.live import Live
 from rich.progress import BarColumn, Progress, SpinnerColumn, TextColumn, TimeRemainingColumn
 from rich.table import Table
 
-from app.config import Settings, get_settings, reload_settings
+from app.config import Settings, get_settings
+from app.database import Database
 from app.constants import (
     CandidateStatus,
-    Category,
-    JobKind,
+    OFFICIAL_MAX_BATCH_SIZE,
     OfficialStatus,
-    POLICY_VERSION,
-    REVIEW_STATUS_MAP,
+    ReviewDecision,
 )
-from app.engine.deduplicator import Deduplicator
 from app.engine.exporter import Exporter
 from app.engine.pipeline import ClassifySummary, Pipeline, VerifySummary
 from app.jobs.queue import JobQueue
 from app.logging_setup import get_logger, setup_logging
-from app.models import ExportOptions, OfficialResultRequest, ReviewRequest
+from app.models import ReviewRequest
 from app.repository import Repositories
-from app.timeutil import countdown, in_submit_window, now_iso, to_wib, window_state
+from app.timeutil import countdown, window_state
 
 logger = get_logger(__name__)
 app = typer.Typer(add_completion=False, rich_markup_mode="rich", help="JudolWatch Scanner — defensive OSINT for IMPHNEN hackathon")
@@ -47,15 +42,17 @@ def _get_settings() -> Settings:
 
 
 def _pipeline() -> Pipeline:
-    return Pipeline(Repositories(_get_settings().database), _get_settings())
+    settings = _get_settings()
+    return Pipeline(Repositories(Database(settings.database_path)), settings)
 
 
 def _exporter() -> Exporter:
-    return Exporter(Repositories(_get_settings().database), _get_settings())
+    settings = _get_settings()
+    return Exporter(Repositories(Database(settings.database_path)), settings)
 
 
 def _queue() -> JobQueue:
-    return JobQueue(Repositories(_get_settings().database).db)
+    return JobQueue(Database(_get_settings().database_path))
 
 
 def _status_color(status: str) -> str:
@@ -103,15 +100,14 @@ def _make_progress() -> Progress:
 
 @app.command()
 def init(
-    database: Annotated[str, typer.Option(help="SQLite path (default: storage/judolwatch.db)")] = "storage/judolwatch.db",
+    database: Annotated[Path | None, typer.Option(help="SQLite path (default: configured database)")] = None,
 ) -> None:
-    """Initialise database, directories and config files."""
-    settings = Settings(database_path=Path(database))
-    settings.ensure_dirs()
-    repo_db = Repositories(database)
-    repo_db.initialize()
+    """Initialise the database and storage directories."""
+    database = database if database is not None else _get_settings().database_path
+    _get_settings().ensure_dirs()
+    Database(database).initialize()
     console.print(f"[green]OK[/green] database di [bold]{database}[/bold]")
-    console.print(f"[green]OK[/green] direktori storage/output siap")
+    console.print("[green]OK[/green] direktori storage/output siap")
 
 
 @app.command()
@@ -127,9 +123,6 @@ def discover(
 
 async def _discover_async(source: str, topic: str | None, limit: int, resume: bool) -> None:
     settings = _get_settings()
-    pipeline = _pipeline()
-    pipeline.settings = settings
-
     if not settings.live_discovery_enabled:
         console.print("[red]LIVE_DISCOVERY_ENABLED=false[/red]. Aktifkan di config/settings.json setelah memverifikasi kebijakan akses sumber.")
         raise typer.Exit(code=1)
@@ -137,7 +130,7 @@ async def _discover_async(source: str, topic: str | None, limit: int, resume: bo
     try:
         from app.discovery.base import DiscoveryService, make_adapter
 
-        service = DiscoveryService(Repositories(settings.database), settings)
+        service = DiscoveryService(Repositories(Database(settings.database_path)), settings)
         adapter = make_adapter(settings, source)
         result = await service.run(adapter, topic=topic, limit=limit, resume=resume)
         console.print(f"[green]Selesai[/green] job={result['job_id']} baru={result['new']} existing={result['existing']} invalid={result['invalid']}")
@@ -169,7 +162,7 @@ async def _import_async(file: Path, source_name: str, topic: str, method: str, p
     from app.discovery.importer import Importer
 
     settings = _get_settings()
-    repos = Repositories(settings.database)
+    repos = Repositories(Database(settings.database_path))
     importer = Importer(repos, settings)
     preview = importer.preview_file(file, source_name=source_name, topic=topic, method=method)
 
@@ -266,11 +259,9 @@ def verify(
 
 
 async def _verify_async(limit: int, all_flag: bool, queue_flag: bool) -> None:
-    settings = _get_settings()
     pipeline = _pipeline()
-    pipeline.settings = settings
 
-    if not settings.live_verification_enabled:
+    if not pipeline.settings.live_verification_enabled:
         console.print("[red]LIVE_VERIFICATION_ENABLED=false[/red]")
         raise typer.Exit(code=1)
 
@@ -414,7 +405,7 @@ def official_result(
 def stats() -> None:
     """Statistik dashboard real-time."""
     settings = _get_settings()
-    repos = Repositories(settings.database)
+    repos = Repositories(Database(settings.database_path))
     stats = repos.stats()
 
     title = Table.grid(padding=(0, 2))
@@ -434,7 +425,14 @@ def stats() -> None:
     t2 = Table(title="Status Resmi & Poin", box=box.SIMPLE)
     t2.add_column("Status Resmi")
     t2.add_column("Jumlah", justify="right")
-    for k, v in sorted(stats.by_official.items(), key=lambda x: -x[1]):
+    official_counts = {
+        OfficialStatus.VALID.value: stats.official_valid,
+        OfficialStatus.PENDING.value: stats.official_pending,
+        OfficialStatus.DUPLICATE.value: stats.official_duplicate,
+        OfficialStatus.REJECTED.value: stats.official_rejected,
+        OfficialStatus.NOT_SUBMITTED.value: stats.official_not_submitted,
+    }
+    for k, v in sorted(official_counts.items(), key=lambda x: -x[1]):
         t2.add_row(f"[{_official_color(k)}]{k}[/{_official_color(k)}]", str(v))
     console.print(t2)
 
@@ -461,14 +459,12 @@ def export(
     output: Annotated[Path | None, typer.Option("-o", help="File output (default: output/*.csv)")] = None,
 ) -> None:
     """Ekspor kandidat ke CSV/JSON/TXT."""
-    repos = Repositories(_get_settings().database)
-    exporter = Exporter(repos, _get_settings())
+    exporter = _exporter()
 
-    rows, _ = repos.list_candidates(status=status, category=category, limit=100_000)
+    rows, _ = exporter.repos.list_candidates(status=status, category=category, limit=100_000)
 
     if output is None:
-        _get_settings().output_root.mkdir(parents=True, exist_ok=True)
-        output = _get_settings().output_root / f"export.{format}"
+        output = exporter.out / f"export.{format}"
 
     if format == "csv":
         path = exporter.export_candidates(rows, output)
@@ -485,7 +481,7 @@ def export(
 
 @app.command("export-all")
 def export_all(
-    include_evidence: Annotated[bool, typer.Option("--evidence", help="Sertakan manifest evidence")] = True,
+    include_evidence: Annotated[bool, typer.Option("--evidence/--no-evidence", help="Sertakan manifest evidence")] = True,
 ) -> None:
     """Ekspor lengkap: semua CSV, evidence manifest, legacy tracker, batch files."""
     exporter = _exporter()
@@ -496,14 +492,19 @@ def export_all(
 
 @app.command("export-batches")
 def export_batches(
-    size: Annotated[int, typer.Option("--size", help="Ukuran batch (maks 20)")] = 20,
+    size: Annotated[int | None, typer.Option("--size", help="Ukuran batch (maks 20)")] = None,
 ) -> None:
     """Buat file batch submission dari kandidat APPROVED yang belum dibatch."""
     pipeline = _pipeline()
-    if not 1 <= size <= 20:
+    batch_size = pipeline.settings.competition_batch_size if size is None else size
+    if not 1 <= batch_size <= OFFICIAL_MAX_BATCH_SIZE:
         console.print("[red]Ukuran batch harus 1..20[/red]")
         raise typer.Exit(code=1)
-    batches = pipeline.build_batches(size)
+    batches = pipeline.build_batches(batch_size)
+    # Recreate files from stored batches even when a previous export was interrupted.
+    exporter = pipeline.exporter()
+    exporter.write_batch_files()
+    exporter.write_submission_manifest()
     console.print(f"[green]{len(batches)} batch dibuat[/green]:")
     for b in batches:
         console.print(f"  batch {b['batch_id']}: {b['count']} entri")
@@ -511,16 +512,15 @@ def export_batches(
 
 @app.command()
 def serve(
-    host: Annotated[str, typer.Option("--host", help="Bind host")] = "127.0.0.1",
-    port: Annotated[int, typer.Option("--port", help="Bind port")] = 8000,
+    host: Annotated[str | None, typer.Option("--host", help="Bind host")] = None,
+    port: Annotated[int | None, typer.Option("--port", help="Bind port", min=1, max=65535)] = None,
 ) -> None:
     """Jalankan web UI lokal (FastAPI + HTMX, dark, localhost)."""
     import uvicorn
 
     settings = _get_settings()
-    settings.web_host = host
-    settings.web_port = port
-    reload_settings()
+    host = host if host is not None else settings.web_host
+    port = port if port is not None else settings.web_port
     console.print(f"[green]Web UI[/green] http://{host}:{port}  (Ctrl+C untuk berhenti)")
     uvicorn.run("app.web.main:app", host=host, port=port, reload=False, access_log=False)
 

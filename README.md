@@ -8,21 +8,27 @@ Status: MVP verified (Fase 0-4). Mengelola kandidat URL dari impor/discovery sam
 
 ## Quick Start
 
-```bash
+```powershell
 python -m venv .venv
-.\.venv\Scripts\activate          # Windows
-pip install -r requirements.txt
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
 
-python main.py init
-python main.py import-cmd daftar.txt --source manual-import   # preview + konfirmasi commit
-python main.py classify --limit 200
-python main.py review
-python main.py export-batches --size 20
-python main.py official-result <CANDIDATE_ID> VALID --entry-id "..."
-python main.py serve              # web UI di http://127.0.0.1:8000
+.\.venv\Scripts\python.exe main.py init
+.\.venv\Scripts\python.exe main.py import-cmd daftar.txt --source manual-import
+.\.venv\Scripts\python.exe main.py serve
 ```
 
-Live verification, discovery, browser, dan AI **OFF by default**. Lihat [Keamanan](#keamanan).
+Buat `daftar.txt` dengan satu URL per baris, lalu konfirmasi hasil pratinjau saat impor.
+Buka [dashboard lokal](http://127.0.0.1:8000) dan ambil ID kandidat dari halaman detail.
+
+Untuk alur manual, periksa kandidat lalu jalankan perintah berikut (ganti `ID_KANDIDAT` dan isi alasan sesuai hasil pemeriksaan):
+
+```powershell
+.\.venv\Scripts\python.exe main.py review ID_KANDIDAT --decision APPROVE --reason "Alasan keputusan"
+.\.venv\Scripts\python.exe main.py export-batches
+```
+
+File batch tersimpan di `output/submission/`. Gunakan `official-result` setelah menerima keputusan panitia.
+Verifikasi live, discovery, browser, dan AI nonaktif secara default. Untuk alur otomatis, jalankan `verify` sebelum `classify`; lihat [Keamanan](#keamanan).
 
 ---
 
@@ -154,7 +160,7 @@ Konfigurasi non-secret: `config/settings.json`, `config/sources.json`, `config/s
 ## Tes
 
 ```bash
-pytest -q                                        # 176 tes
+pytest -q
 pytest tests/test_classifier.py -q               # klasifikasi
 pytest tests/test_importer.py tests/test_batch_and_official.py -q
 pytest tests/test_ssrf.py -q                     # SSRF + redirect
@@ -168,11 +174,20 @@ Tes jaringan ditandai `network` dan tidak jalan default.
 ## Deploy
 
 ```bash
-rsync -av --exclude=.venv --exclude=storage --exclude=output . user@server:/opt/judolwatch/
+rsync -av --exclude=.venv --exclude=.env --exclude=storage --exclude=output . user@server:/opt/judolwatch/
+```
+
+Di server, siapkan aplikasi dan hak akses sebelum menyalakan layanan:
+
+```bash
 cd /opt/judolwatch
 python -m venv .venv
 ./.venv/bin/pip install -r requirements.txt
 ./.venv/bin/python main.py init
+
+sudo useradd -r -s /bin/false -d /opt/judolwatch judolwatch
+sudo chown -R judolwatch:judolwatch /opt/judolwatch
+sudo chmod 750 /opt/judolwatch/storage /opt/judolwatch/output
 
 sudo cp deployment/systemd/judolwatch.service /etc/systemd/system/
 sudo cp deployment/nginx/judolwatch.conf /etc/nginx/sites-available/
@@ -180,13 +195,7 @@ sudo ln -s /etc/nginx/sites-available/judolwatch.conf /etc/nginx/sites-enabled/
 sudo systemctl daemon-reload
 sudo systemctl enable --now judolwatch
 sudo systemctl reload nginx
-
-sudo useradd -r -s /bin/false -d /opt/judolwatch judolwatch
-sudo chown -R judolwatch:judolwatch /opt/judolwatch
-sudo chmod 750 /opt/judolwatch/storage /opt/judolwatch/output
 ```
-
-Urutan penting: buat user sebelum `chown`; jalankan `chown` sebelum service menulis ke `storage/`.
 
 ---
 
