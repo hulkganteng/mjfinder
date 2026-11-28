@@ -72,6 +72,15 @@
       "requires_credentials": ["SEARCH_BASE_URL", "SEARCH_API_KEY"],
       "max_items": 100,
       "note": "Adaptor untuk API pencarian yang sudah diizinkan; format respons harus memuat URL hasil."
+    },
+    {
+      "id": "web-scraper",
+      "name": "Web Scraper target (umum, kampus .ac.id, pemerintahan .go.id)",
+      "kind": "scraper",
+      "enabled": false,
+      "requires_network": true,
+      "max_items": 100,
+      "note": "Crawl terbatas & baca sitemap.xml pada URL/domain target dengan proteksi SSRF penuh."
     }
   ]
 }

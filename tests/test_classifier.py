@@ -162,3 +162,34 @@ def test_legacy_tracker_template_row_not_classified_as_illegal() -> None:
     clf = _make_classifier()
     result = clf.classify_text("", title="", meta_description="", http_status=None, outcome=None, host="")
     assert result.category == "UNKNOWN"
+
+
+def test_compromised_campus_and_gov_pages_detected_as_gambling() -> None:
+    clf = _make_classifier()
+    text = """
+    Pemerintah Kabupaten Contoh Layanan Publik Kementerian Pendidikan Penelitian Jurnal.
+    Slot gacor maxwin daftar akun minimal deposit dana qris bonus new member 100%.
+    """
+    gov_result = clf.classify_text(
+        text,
+        title="Slot Gacor Maxwin Pemerintah Contoh",
+        meta_description="Situs judi slot online gacor",
+        http_status=200,
+        outcome="OK",
+        host="pemda.go.id",
+        url="https://pemda.go.id/slot-gacor.html",
+    )
+    assert gov_result.category == "ONLINE_GAMBLING"
+    assert "institusi" in gov_result.reason.lower()
+
+    campus_result = clf.classify_text(
+        text,
+        title="Slot Online Universitas Contoh",
+        meta_description="",
+        http_status=200,
+        outcome="OK",
+        host="fakultas.univ.ac.id",
+        url="https://fakultas.univ.ac.id/togel.php",
+    )
+    assert campus_result.category == "ONLINE_GAMBLING"
+    assert "institusi" in campus_result.reason.lower()

@@ -248,6 +248,7 @@ class Pipeline:
             http_status=http_status,
             outcome=outcome_name,
             host=candidate.get("host") or "",
+            url=candidate.get("original_url") or "",
         )
         self.repos.add_classification(
             candidate_id,

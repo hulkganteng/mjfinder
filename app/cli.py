@@ -147,6 +147,103 @@ async def _discover_async(source: str, topic: str | None, limit: int, resume: bo
 
 
 @app.command()
+def scrape(
+    targets: Annotated[list[str] | None, typer.Argument(help="URL atau domain target (mis. https://contoh.ac.id)")] = None,
+    file: Annotated[Path | None, typer.Option("--file", "-f", help="File daftar URL/domain target (satu per baris)")] = None,
+    scope: Annotated[str, typer.Option("--scope", help="Filter domain: all | campus | government | institutional")] = "all",
+    depth: Annotated[int, typer.Option("--depth", min=0, max=2, help="Kedalaman crawl internal (0..2)")] = 1,
+    max_pages: Annotated[int, typer.Option("--max-pages", min=1, max=100, help="Batas maksimal halaman")] = 20,
+    sitemap: Annotated[bool, typer.Option("--sitemap/--no-sitemap", help="Baca /sitemap.xml bila tersedia")] = True,
+    external_links: Annotated[bool, typer.Option("--external-links/--no-external-links", help="Ekstrak link keluar judol")] = True,
+    only_flagged: Annotated[bool, typer.Option("--only-flagged", help="Hanya simpan halaman yang terindikasi judol/ilegal")] = False,
+    classify: Annotated[bool, typer.Option("--classify/--no-classify", help="Jalankan klasifikasi aturan otomatis")] = True,
+) -> None:
+    """Scrape website target (termasuk kampus .ac.id & pemerintahan .go.id) dengan proteksi SSRF."""
+    collected: list[str] = list(targets or [])
+    if file is not None:
+        if not file.exists():
+            console.print(f"[red]File tidak ditemukan: {file}[/red]")
+            raise typer.Exit(code=1)
+        for line in file.read_text(encoding="utf-8", errors="replace").splitlines():
+            line = line.strip()
+            if line and not line.startswith("#"):
+                collected.append(line)
+    if not collected:
+        console.print("[red]Masukkan minimal satu URL/domain target atau gunakan --file.[/red]")
+        raise typer.Exit(code=1)
+    asyncio.run(
+        _scrape_async(
+            collected,
+            scope=scope,
+            depth=depth,
+            max_pages=max_pages,
+            include_sitemap=sitemap,
+            extract_external_links=external_links,
+            only_flagged=only_flagged,
+            auto_classify=classify,
+        )
+    )
+
+
+async def _scrape_async(
+    targets: list[str],
+    *,
+    scope: str,
+    depth: int,
+    max_pages: int,
+    include_sitemap: bool,
+    extract_external_links: bool,
+    only_flagged: bool,
+    auto_classify: bool,
+) -> None:
+    from app.discovery.scraper import ScrapeRequest, WebsiteScraper
+
+    settings = _get_settings()
+    if not settings.live_discovery_enabled:
+        console.print(
+            "[red]LIVE_DISCOVERY_ENABLED=false[/red]. Aktifkan di .env / config/settings.json atau lewat halaman Discovery Web UI."
+        )
+        raise typer.Exit(code=1)
+
+    repos = Repositories(Database(settings.database_path))
+    scraper = WebsiteScraper(repos, settings)
+    report = await scraper.scrape(
+        ScrapeRequest(
+            targets=targets,
+            scope=scope,
+            depth=depth,
+            max_pages=max_pages,
+            include_sitemap=include_sitemap,
+            extract_external_links=extract_external_links,
+            only_flagged=only_flagged,
+            auto_classify=auto_classify,
+        )
+    )
+    console.print(
+        f"[green]Scrape selesai[/green] job={report.job_id} scope={report.scope} "
+        f"scanned={report.pages_scanned} flagged={report.flagged_count} saved={report.saved_count} outlinks={report.outlinks_count}"
+    )
+    if report.items:
+        tbl = Table(title="Hasil Scraping", box=box.SIMPLE)
+        tbl.add_column("URL")
+        tbl.add_column("HTTP", justify="right")
+        tbl.add_column("Kategori")
+        tbl.add_column("Conf", justify="right")
+        tbl.add_column("ID")
+        for item in report.items[:30]:
+            tbl.add_row(
+                item.url[:65],
+                str(item.http_status or "-"),
+                item.category,
+                f"{item.confidence:.2f}",
+                item.candidate_id or "-",
+            )
+        console.print(tbl)
+    for err in report.errors[:10]:
+        console.print(f"[yellow]warning[/yellow] {err}")
+
+
+@app.command()
 def import_cmd(
     file: Annotated[Path, typer.Argument(help="File TXT/CSV/JSON/HTML untuk diimpor")],
     source_name: Annotated[str, typer.Option("--source", help="Nama sumber provenansi")] = "manual-import",
@@ -519,6 +616,10 @@ def serve(
     import uvicorn
 
     settings = _get_settings()
+    settings.ensure_dirs()
+    db = Database(settings.database_path)
+    if not db.healthy():
+        db.initialize()
     host = host if host is not None else settings.web_host
     port = port if port is not None else settings.web_port
     console.print(f"[green]Web UI[/green] http://{host}:{port}  (Ctrl+C untuk berhenti)")

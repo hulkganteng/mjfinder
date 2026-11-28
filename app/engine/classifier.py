@@ -133,6 +133,7 @@ class RuleClassifier:
         http_status: int | None = None,
         outcome: str | None = None,
         host: str = "",
+        url: str = "",
     ) -> RuleClassification:
         unreachable_outcomes = set(self.rules.get("unreachable_outcomes", ["ERROR", "UNREACHABLE", "BLOCKED"]))
         if outcome and outcome.upper() in unreachable_outcomes:
@@ -191,9 +192,32 @@ class RuleClassifier:
                 scores=scores,
             )
 
+        non_gambling_hits = [h for h in positive if h.category != Category.ONLINE_GAMBLING.value]
+        gambling_hits = [h for h in positive if h.category == Category.ONLINE_GAMBLING.value]
+        has_strong_non_gambling = any(h.weight >= self.strong_weight for h in non_gambling_hits)
+        has_strong_gambling = any(h.weight >= self.strong_weight for h in gambling_hits)
+
+        anti_or_advisory = any(h.group_id in {"anti_gambling", "cyber_advisory", "news"} for h in negative)
+        salient_haystack = " ".join(part for part in (title, meta_description, url) if part).lower()
+        salient_gambling = any(
+            str(term).lower().strip() in salient_haystack
+            for group in self.positive_groups
+            if group.get("category") == Category.ONLINE_GAMBLING.value and float(group.get("weight", 0)) >= self.strong_weight
+            for term in group.get("terms", [])
+        )
+        suspected_injection = (
+            bool(gambling_hits)
+            and has_strong_gambling
+            and distinct_groups >= self.min_distinct_groups
+            and positive_score >= self.report_min_score
+            and not anti_or_advisory
+            and (salient_gambling or positive_score >= self.report_min_score * 1.3)
+        )
+
         negative_dominant = (
             negative_score >= self.report_min_score * 0.8
             and negative_score >= positive_score * self.negative_ratio
+            and not suspected_injection
         )
         if negative_dominant:
             return RuleClassification(
@@ -213,10 +237,6 @@ class RuleClassifier:
         # Kategori lain (fraud, phishing, lending) cukup satu kelompok kuat dengan
         # ambang batas lebih rendah.
         required_groups = self.min_distinct_groups_non_gambling
-        non_gambling_hits = [h for h in positive if h.category != Category.ONLINE_GAMBLING.value]
-        gambling_hits = [h for h in positive if h.category == Category.ONLINE_GAMBLING.value]
-        has_strong_non_gambling = any(h.weight >= self.strong_weight for h in non_gambling_hits)
-        has_strong_gambling = any(h.weight >= self.strong_weight for h in gambling_hits)
 
         if non_gambling_hits:
             min_score = self.report_min_score_non_gambling
@@ -226,7 +246,7 @@ class RuleClassifier:
             min_score = self.report_min_score
 
         if (
-            positive_score >= self.report_min_score_non_gambling if non_gambling_hits else self.report_min_score
+            positive_score >= min_score
             and distinct_groups >= required_groups
             and (
                 (has_strong_non_gambling and len(non_gambling_hits) >= 1)
@@ -241,15 +261,18 @@ class RuleClassifier:
             confidence = self.confidence_floor + (self.confidence_cap - self.confidence_floor) * (
                 0.45 + 0.55 * ratio
             )
-            if negative_score:
+            if negative_score and not suspected_injection:
                 confidence *= max(0.6, 1.0 - negative_score / (positive_score + negative_score + 1e-9) * 0.4)
+            host_lower = (host or "").lower()
+            is_inst = host_lower.endswith((".ac.id", ".go.id", ".sch.id", ".or.id", ".desa.id", ".mil.id", ".edu"))
+            inst_note = " Terindikasi injeksi/deface konten judi pada domain institusi." if (suspected_injection and is_inst) else ""
             return RuleClassification(
                 category=Category(category),
                 confidence=round(max(self.confidence_floor, min(self.confidence_cap, confidence)), 2),
                 reason=(
                     f"Skor indikator positif {positive_score:.1f} dari {distinct_groups} kelompok "
                     f"({len(strong_groups)} kuat), indikator negatif {negative_score:.1f}. "
-                    f"Kategori dominan: {top.label}."
+                    f"Kategori dominan: {top.label}.{inst_note}"
                 ),
                 positive=[hit.as_dict() for hit in positive],
                 negative=[hit.as_dict() for hit in negative],

@@ -124,7 +124,6 @@ _SKIP_EXTENSIONS = {
     ".css", ".js", ".mjs", ".map", ".json", ".xml", ".txt", ".pdf", ".doc", ".docx", ".xls", ".xlsx",
     ".zip", ".rar", ".7z", ".tar", ".gz", ".bz2", ".xz", ".apk", ".exe", ".msi", ".dmg", ".iso",
     ".mp3", ".mp4", ".avi", ".mkv", ".mov", ".wav", ".ogg", ".webm", ".woff", ".woff2", ".ttf", ".eot",
-    ".php", ".asp", ".aspx", ".cgi", ".htm", ".html",
 }
 
 _SKIP_SCHEMES = {"mailto", "tel", "javascript", "data", "sms", "whatsapp", "ftp", "file", "blob", "about", "chrome"}

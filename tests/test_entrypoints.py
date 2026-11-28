@@ -91,6 +91,16 @@ def test_web_routes_with_real_database(monkeypatch, tmp_settings, repositories):
         assert client.get("/health").status_code == 503
         assert not tmp_settings.database_path.exists()
 
+
+def test_web_lifespan_initializes_missing_database(monkeypatch, tmp_settings):
+    monkeypatch.setattr(web, "get_settings", lambda: tmp_settings)
+    assert not tmp_settings.database_path.exists()
+
+    with TestClient(web.app) as client:
+        assert tmp_settings.database_path.is_file()
+        assert client.get("/").status_code == 200
+        assert client.get("/health").status_code == 200
+
 def test_env_example_maps_to_configured_settings(monkeypatch, tmp_path):
     monkeypatch.setattr(config, "CONFIG_DIR", tmp_path)
     monkeypatch.setattr(config.Settings, "ensure_dirs", lambda self: None)

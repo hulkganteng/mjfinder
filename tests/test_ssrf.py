@@ -135,10 +135,14 @@ def test_peer_matching() -> None:
 def test_redirect_chain_is_revalidated_per_hop() -> None:
     chain = ["https://example.com/a", "https://example.com/b"]
     resolver = lambda host, port: ["93.184.216.34"]  # noqa: E731
-    assert len(validate_redirect_chain(chain, allow_loopback=False)) == 2
+    assert len(validate_redirect_chain(chain, allow_loopback=False, resolver=resolver)) == 2
 
     def redirecting(host: str, port: int) -> list[str]:
         return ["127.0.0.1"] if host == "internal.test" else ["93.184.216.34"]
 
     with pytest.raises(SSRFError):
-        validate_redirect_chain(["https://example.com/a", "http://internal.test/"], allow_loopback=False)
+        validate_redirect_chain(
+            ["https://example.com/a", "http://internal.test/"],
+            allow_loopback=False,
+            resolver=redirecting,
+        )

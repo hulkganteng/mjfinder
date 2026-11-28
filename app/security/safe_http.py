@@ -55,6 +55,7 @@ async def fetch_bytes(
         timeout=httpx.Timeout(settings.http_timeout_seconds, connect=settings.http_connect_timeout_seconds),
         follow_redirects=False,
         verify=settings.http_verify_tls,
+        trust_env=False,
         headers={"User-Agent": settings.http_user_agent},
     )
     try:

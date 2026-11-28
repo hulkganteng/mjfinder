@@ -49,6 +49,29 @@
       "query": "\"verifikasi akun\" \"kode otp\" bank",
       "enabled": false,
       "max_results": 10
+    },
+    {
+      "id": "judol-kampus",
+      "label": "Injeksi judol pada situs kampus (.ac.id)",
+      "query": "site:.ac.id (\"slot gacor\" OR \"situs judi\" OR \"bandar togel\" OR \"maxwin\" OR \"rtp slot\")",
+      "enabled": false,
+      "max_results": 20,
+      "note": "Mendeteksi halaman kampus (.ac.id) yang disusupi promosi/SEO spam judi online."
+    },
+    {
+      "id": "judol-pemerintahan",
+      "label": "Injeksi judol pada situs pemerintahan (.go.id)",
+      "query": "site:.go.id (\"slot gacor\" OR \"situs judi\" OR \"bandar togel\" OR \"maxwin\" OR \"rtp slot\")",
+      "enabled": false,
+      "max_results": 20,
+      "note": "Mendeteksi halaman instansi pemerintah (.go.id) yang disusupi promosi/SEO spam judi online."
+    },
+    {
+      "id": "judol-sekolah",
+      "label": "Injeksi judol pada situs sekolah (.sch.id)",
+      "query": "site:.sch.id (\"slot gacor\" OR \"situs judi\" OR \"bandar togel\" OR \"maxwin\")",
+      "enabled": false,
+      "max_results": 20
     }
   ]
 }

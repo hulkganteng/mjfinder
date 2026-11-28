@@ -182,6 +182,7 @@ class VerificationEngine:
             timeout=timeout,
             follow_redirects=False,
             verify=self.settings.http_verify_tls,
+            trust_env=False,
             limits=httpx.Limits(
                 max_connections=self.settings.http_concurrency * 2,
                 max_keepalive_connections=self.settings.http_concurrency,

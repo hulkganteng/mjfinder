@@ -299,9 +299,14 @@ def summarise_policy() -> dict[str, object]:
     }
 
 
-def validate_redirect_chain(urls: Iterable[str], *, allow_loopback: bool = False) -> list[ResolvedTarget]:
+def validate_redirect_chain(
+    urls: Iterable[str],
+    *,
+    allow_loopback: bool = False,
+    resolver: Callable[[str, int], list[str]] | None = None,
+) -> list[ResolvedTarget]:
     """Revalidate every hop; raises on the first hop that violates policy."""
     targets: list[ResolvedTarget] = []
     for url in urls:
-        targets.append(resolve_public(url, allow_loopback=allow_loopback))
+        targets.append(resolve_public(url, allow_loopback=allow_loopback, resolver=resolver))
     return targets

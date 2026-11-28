@@ -43,7 +43,7 @@
                 <tbody>
                     {% for c in candidates %}
                     <tr class="border-t border-slate-800 hover:bg-slate-900/50">
-                        <td class="p-2">{{ c.id }}</td>
+                        <td class="p-2"><a href="/candidates/{{ c.id }}" class="text-emerald-400 hover:underline">{{ c.id }}</a></td>
                         <td class="p-2 truncate max-w-[30rem]" title="{{ c.original_url }}">{{ c.original_url }}</td>
                         <td class="p-2 truncate max-w-[24rem]">{{ c.normalized_url or '-' }}</td>
                         <td class="p-2 truncate">{{ c.host }}</td>
